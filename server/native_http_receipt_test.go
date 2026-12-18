@@ -18,6 +18,7 @@ import (
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/intercept"
+	"github.com/Autumn-27/artex/sandbox"
 	"github.com/Autumn-27/artex/traffic"
 )
 
@@ -139,6 +140,7 @@ func TestNativeHTTPReceiptRealSends(t *testing.T) {
 // The observer must see only responses that passed the required sandbox
 // transport. A task may allow the target but still forbid the recorder proxy.
 func TestNativeHTTPReceiptRequiredSandbox(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	sandboxRequired(t)
 	previous := egress.CurrentProfile()
 	egress.SetProfile(egress.Profile{Name: "off"})

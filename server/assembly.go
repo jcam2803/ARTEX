@@ -102,11 +102,13 @@ func wireAgentAugment(pg *db.DB, skillDir string, hostTools func(context.Context
 				// The browser MCP drives the shared browser the operator can watch and
 				// take over, instead of a private headless one (sharedbrowser.go).
 				dial, shared := m, false
-				if browser != nil && isSharedBrowserMCP(m) {
-					if agent.SandboxRequired() && !sharedBrowserAllowedInSandbox(ctx, m) {
-						log.Printf("[sandbox] skipping direct-network shared browser MCP %q (ARTEX_SANDBOX=required requires target_gate=on or explicit browser/egress proxy)", m.Name)
-						continue
-					}
+				if browser != nil && isSharedBrowserMCP(m) && agent.SandboxRequired() && !sharedBrowserAllowedInSandbox(ctx, m) {
+					// The panel-hosted Chromium dials from the panel itself: redirects,
+					// sub-resources and script navigation never pass the task egress
+					// policy. Without the explicit opt-in, the browser MCP takes the
+					// sandboxed stdio path below (connectMCP runs it in the task worker).
+					logExecOnce("[sandbox] panel-hosted shared browser not attached in ARTEX_SANDBOX=required: its network traffic bypasses the task egress policy; the browser MCP runs in the task sandbox instead (set %s=%s to accept the risk)", envSandboxSharedBrowser, sandboxSharedBrowserUnconfined)
+				} else if browser != nil && isSharedBrowserMCP(m) {
 					var revoke func()
 					dial, shared, revoke = prepareSharedBrowserMCP(ctx, browser, m, browserRunInfo, browserHolder)
 					if revoke != nil {
@@ -490,10 +492,24 @@ func jsonStrMap(raw json.RawMessage) map[string]string {
 	return out
 }
 
-// sharedBrowserAllowedInSandbox requires either the task's target gate to be
-// enabled or an explicit proxy to be configured on the browser/panel before
-// attaching the opt-in panel-hosted shared browser in ARTEX_SANDBOX=required mode.
+// envSandboxSharedBrowser is the operator opt-in that lets the panel-hosted
+// shared browser attach in ARTEX_SANDBOX=required mode. Chromium runs on the
+// panel and dials from there, so only the URLs in tool arguments are checked
+// against the task egress policy: redirects, sub-resources and script-driven
+// navigation are not. Accepting that requires this exact value.
+const (
+	envSandboxSharedBrowser        = "ARTEX_SANDBOX_SHARED_BROWSER"
+	sandboxSharedBrowserUnconfined = "unconfined"
+)
+
+// sharedBrowserAllowedInSandbox reports whether the opt-in panel-hosted shared
+// browser may attach in ARTEX_SANDBOX=required mode. It needs the operator's
+// explicit ARTEX_SANDBOX_SHARED_BROWSER=unconfined acknowledgement, and then
+// still either the task's target gate enabled or an explicit browser/panel proxy.
 func sharedBrowserAllowedInSandbox(ctx context.Context, m *db.MCPServer) bool {
+	if strings.TrimSpace(os.Getenv(envSandboxSharedBrowser)) != sandboxSharedBrowserUnconfined {
+		return false
+	}
 	if scope, ok := intercept.TargetScopeFromContext(ctx); ok && scope.Enabled != nil && scope.Enabled() {
 		return true
 	}

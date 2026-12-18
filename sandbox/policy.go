@@ -244,6 +244,13 @@ func NewEgressPolicy(taskID string, domains, cidrs []string, logger *EgressLogge
 	p := &EgressPolicy{
 		TaskID: taskID,
 		Logger: logger,
+		// Every policy starts with the common hard denies (loopback, link-local,
+		// cloud metadata, unspecified, management overlays and their NAT64
+		// forms). The worker proxy also receives them through ARTEX_NEVER_CIDRS,
+		// but policies built in the panel (WebFetch, custom HTTP tools, probes)
+		// have no runner-supplied list: without this a broad scope such as
+		// 0.0.0.0/0 would open the panel host's own loopback and metadata.
+		Never: defaultNeverPrefixes(),
 	}
 	if len(domains) > 0 {
 		p.Domains = make([]string, 0, len(domains))

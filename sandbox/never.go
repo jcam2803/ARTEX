@@ -53,6 +53,14 @@ func withNAT64Never(never, extraDenied []netip.Prefix) (_, denied []netip.Prefix
 	return never, denied
 }
 
+// defaultNeverPrefixes is the hard-deny list every EgressPolicy starts with:
+// neverCIDRs plus the NAT64 forms of the default-denied and never IPv4 ranges.
+// It returns a fresh slice, so a caller may append its own networks to it.
+func defaultNeverPrefixes() []netip.Prefix {
+	never, _ := withNAT64Never(mustParsePrefixes(neverCIDRs), nil)
+	return withoutLoopbackForTest(never)
+}
+
 // joinPrefixes is the ARTEX_NEVER_CIDRS form of ps.
 func joinPrefixes(ps []netip.Prefix) string {
 	out := make([]string, len(ps))

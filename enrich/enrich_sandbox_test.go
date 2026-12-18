@@ -103,6 +103,7 @@ func TestSandboxDialerPinsResolvedAddress(t *testing.T) {
 // A target explicitly inside the task scope CIDRs still probes normally through
 // the sandbox transport.
 func TestSandboxClientAllowsScopedTarget(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("ok"))
 	}))

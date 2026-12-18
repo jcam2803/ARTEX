@@ -494,6 +494,7 @@ func TestADBFilterSingleShotDoesNotForwardTrailingBytes(t *testing.T) {
 func TestProxyRejectsHTTPConnectToADBEndpointInScopeCIDR(t *testing.T) {
 	var logBuf bytes.Buffer
 	logger := NewEgressLogger("t-adb", "", &logBuf)
+	AllowLoopbackTargetsForTest(t) // the stand-in endpoint listens on loopback
 	pol, err := NewEgressPolicy("t-adb", nil, []string{"127.0.0.0/8"}, logger)
 	if err != nil {
 		t.Fatal(err)

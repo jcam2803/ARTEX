@@ -39,6 +39,7 @@ func proxyDNSCtx(answers map[string][]string) context.Context {
 // lookup fails is refused before the proxy is dialled; an in-scope target that
 // resolves to a public address still goes through the same proxy.
 func TestSandboxHTTPToolProxyRefusesTargetDNSError(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	sandboxRequired(t)
 	proxy, proxyHits := canaryServer(t, "127.0.0.1", nil)
 	ctx := proxyDNSCtx(map[string][]string{"ok.allowed.example": {"203.0.113.10"}})

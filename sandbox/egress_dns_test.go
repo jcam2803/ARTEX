@@ -26,6 +26,7 @@ import (
 func TestEgressProxyReportsDNSFailureApartFromScopeRefusal(t *testing.T) {
 	logFile := filepath.Join(t.TempDir(), "egress.jsonl")
 	logger := NewEgressLogger("task-41", logFile, io.Discard)
+	AllowLoopbackTargetsForTest(t) // the stand-in endpoint listens on loopback
 	pol, err := NewEgressPolicy("task-41", []string{"target.test"}, []string{"127.0.0.1/32"}, logger)
 	if err != nil {
 		t.Fatal(err)

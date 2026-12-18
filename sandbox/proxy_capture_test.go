@@ -146,6 +146,7 @@ func captureTestPolicy(t *testing.T) (*EgressPolicy, string) {
 	logFile := filepath.Join(t.TempDir(), "egress.jsonl")
 	logger := NewEgressLogger("cap-1", logFile, io.Discard)
 	t.Cleanup(func() { logger.Close() })
+	AllowLoopbackTargetsForTest(t) // the stand-in target listens on loopback
 	pol, err := NewEgressPolicy("cap-1", []string{"allowed.example"}, []string{"127.0.0.1/32"}, logger)
 	if err != nil {
 		t.Fatal(err)
