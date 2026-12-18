@@ -28,6 +28,7 @@ import (
 // is in scope" with "an operator approved this host" would be a serious
 // regression of the gate itself.
 func TestSandboxedWebFetchUnapprovedHostBlocked(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
@@ -115,6 +116,7 @@ func TestSandboxIdentityDoesNotLeakToMismatchedAddress(t *testing.T) {
 // grant against a TargetDomain host, and a "cidr" grant against a
 // TargetIP/TargetCIDR host).
 func TestSandboxedWebFetchHonorsLiteralIPGrant(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
@@ -206,6 +208,7 @@ func TestSandboxIdentityThroughDirectHopDialer(t *testing.T) {
 // when the sandbox dials the same target directly: the addresses resolved
 // and recorded at approval time still cover the sandbox-resolved address.
 func TestSandboxIdentityHonorsNameOnlyApprovedPin(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
@@ -262,6 +265,7 @@ func TestSandboxIdentityHonorsNameOnlyApprovedPin(t *testing.T) {
 // blockRule still matches a TargetDomain target's ips, so the rule is not
 // silently bypassed by the Kind override.
 func TestSandboxedWebFetchBlockRuleAppliesDespiteDomainOverride(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
@@ -323,6 +327,7 @@ func TestSandboxedWebFetchBlockRuleAppliesDespiteDomainOverride(t *testing.T) {
 // failed under sandbox mode even though the identical call succeeds with the
 // sandbox off.
 func TestSandboxedWebFetchHonorsHostnamePin(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })

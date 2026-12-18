@@ -65,6 +65,7 @@ func TestFingerprintTargetSandboxBlocksUnscopedLoopbackWithGateOff(t *testing.T)
 }
 
 func TestFingerprintTargetSandboxAllowsApprovedScopeAndBlocksOthers(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	skipWithoutDSN(t)
 	setTestSandboxRequired(t)
 

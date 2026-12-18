@@ -27,6 +27,7 @@ import (
 // tests, since a gate-on dialTarget pin/rule check needs the PostgreSQL
 // harness in target_dial_pg_test.go).
 func TestSandboxClientHandlesReviewedHostForms(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("ok"))
 	}))

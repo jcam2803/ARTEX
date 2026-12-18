@@ -83,6 +83,7 @@ func proxyCanary(t *testing.T, addr string) (*atomic.Int32, string) {
 // sandbox; a name that keeps its pinned address connects. A tool without its
 // own proxy reaches its approved target as before.
 func TestSandboxHTTPToolOwnProxyDialPinnedToApprovedAddress(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	skipWithoutDSN(t)
 	const (
 		name     = "proxy.example.com"
@@ -177,6 +178,7 @@ func TestSandboxHTTPToolOwnProxyDialPinnedToApprovedAddress(t *testing.T) {
 // the dial of that proxy stays pinned: when the name answers another in-scope
 // address at the dial, that address gets nothing and the call fails closed.
 func TestSandboxHTTPToolOwnProxyStaysPinnedWhenOperatorProxyChangesMidCall(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	skipWithoutDSN(t)
 	const (
 		name     = "proxy.example.com"
@@ -267,6 +269,7 @@ func TestSandboxHTTPToolOwnProxyStaysPinnedWhenOperatorProxyChangesMidCall(t *te
 // second case the gate stays off: the proxy is dialled at the address the
 // sandbox allowed, as with the gate off.
 func TestSandboxHTTPToolOwnProxyStaysPinnedWhenGateFlipsMidCall(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	skipWithoutDSN(t)
 	const (
 		name     = "proxy.example.com"

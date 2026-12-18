@@ -6,6 +6,7 @@ import (
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/sandbox"
 )
 
 // Gate on: the tool's own proxy is a target. An approved target URL does not
@@ -112,6 +113,7 @@ func TestCustomHTTPOwnProxyGateOffUnchanged(t *testing.T) {
 // scope is refused by the sandbox before the target gate sees the call, so it
 // opens no approval request, on the proxy or on the target.
 func TestSandboxHTTPToolOutOfScopeOwnProxyOpensNoRequest(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	g := newGateServer(t)
 	on := true
 	task := g.newTask(t, db.TaskCreateOptions{TargetGate: &on})
@@ -140,6 +142,7 @@ func TestSandboxHTTPToolOutOfScopeOwnProxyOpensNoRequest(t *testing.T) {
 // ARTEX_SANDBOX=required with the gate on: an in-scope socks5 proxy passes the
 // sandbox scope check (which accepts web schemes only) and goes on to the gate.
 func TestSandboxHTTPToolInScopeSOCKSOwnProxyGated(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	g := newGateServer(t)
 	on := true
 	task := g.newTask(t, db.TaskCreateOptions{TargetGate: &on})
@@ -165,6 +168,7 @@ func TestSandboxHTTPToolInScopeSOCKSOwnProxyGated(t *testing.T) {
 // ARTEX_SANDBOX=required with the gate on: an in-scope proxy still needs target
 // approval. Once approved, the sandbox and target-gate checks both permit it.
 func TestSandboxHTTPToolGatesOwnProxy(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	g := newGateServer(t)
 	on := true
 	task := g.newTask(t, db.TaskCreateOptions{TargetGate: &on})
