@@ -210,6 +210,11 @@ func sandboxCheckBrowserInput(ctx context.Context, toolName string, raw json.Raw
 	if err != nil {
 		return fmt.Errorf("invalid task egress policy: %w", err)
 	}
+	// Operator block rules narrow the browser as they narrow WebFetch and Bash;
+	// a rule set that does not parse refuses the call rather than widening it.
+	if err := policy.SetDeny(info.DenyRules); err != nil {
+		return fmt.Errorf("invalid task block rules: %w", err)
+	}
 	urls := extractBrowserInputURLs(toolName, raw)
 	for _, u := range urls {
 		if err := policy.CheckURL(ctx, u); err != nil {

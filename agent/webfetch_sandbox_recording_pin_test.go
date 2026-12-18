@@ -27,6 +27,7 @@ import (
 // Here "localhost" is in the task scope and the panel resolves it to
 // 127.0.0.1, where a service the task must never reach listens (the canary).
 func TestSandboxRecordingProxyUpstreamDialObeysThePolicy(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	if addrs, err := net.LookupHost("localhost"); err != nil || !slices.Contains(addrs, "127.0.0.1") {
 		t.Skipf("localhost does not resolve to 127.0.0.1 here: %v %v", addrs, err)
 	}
@@ -178,6 +179,7 @@ func TestSandboxRecordingProxyUpstreamDialObeysThePolicy(t *testing.T) {
 }
 
 func TestWebFetchRecordingProxyAttributesTaskID(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "hello "+r.URL.Path)
 	}))

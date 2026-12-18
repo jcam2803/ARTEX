@@ -63,6 +63,10 @@ normalize_env(){
 # Compose expands it. Neither the old value nor the new one is printed.
 ensure_runner_token(){
   [ -f .env ] || return 0
+  # .env carries POSTGRES_PASSWORD, the LLM API keys and this token: like
+  # config.json, never leave it group/world readable (cp and the umask default
+  # to 0644). Existing installations are tightened on the next run too.
+  chmod 600 .env 2>/dev/null || warn "could not restrict .env to mode 0600; run 'chmod 600 .env'"
   if grep -Eq "^ARTEX_RUNNER_TOKEN=([^#]*[$][(]|'[^']*[$][{])" .env; then
     set_env ARTEX_RUNNER_TOKEN "$(rand)"
     warn "ARTEX_RUNNER_TOKEN in .env held an unexpanded command or variable: it was regenerated in .env. A runner deployed elsewhere needs the new value."
@@ -316,6 +320,7 @@ install_docker(){
   normalize_env
   if [ ! -f .env ]; then
     cp .env.example .env 2>/dev/null || true
+    chmod 600 .env 2>/dev/null || true # restrict before any secret is written into it
     local pw key
     pw="$(ask 'Postgres password (press Enter to generate randomly)' "$(rand)")"
     key="$(ask 'ANTHROPIC_API_KEY (may be empty, configure later in the UI)' '')"

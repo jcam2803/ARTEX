@@ -71,6 +71,7 @@ func sandboxRedirectCtx() context.Context {
 // the proxy, so a hop to IMDS, a private address or an out-of-scope domain
 // must be refused before the proxy is asked for it.
 func TestSandboxWebFetchProxyRedirectChecksEgressPolicy(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	pinNoiseOff(t)
 	SetSandboxExecutor(&SandboxExecutor{Mode: sandbox.ModeRequired})
 	t.Cleanup(func() { SetSandboxExecutor(nil) })

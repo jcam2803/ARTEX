@@ -98,6 +98,7 @@ func TestSandboxHTTPToolRefusesScopedNameResolvingToLoopback(t *testing.T) {
 // A redirect from an in-scope URL to a host outside the scope fails; the
 // outside host never receives the request.
 func TestSandboxHTTPToolRefusesRedirectOutOfScope(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	sandboxRequired(t)
 	outside, outsideHits := canaryServer(t, "127.0.0.2", nil)
 	inScope, inHits := canaryServer(t, "127.0.0.1", func(w http.ResponseWriter, r *http.Request) {
@@ -140,6 +141,7 @@ func TestSandboxHTTPToolRefusesOutOfScopeProxy(t *testing.T) {
 // An in-scope URL still works under the sandbox (loopback listed in the scope
 // CIDRs, the seam the WebFetch sandbox test uses).
 func TestSandboxHTTPToolAllowsInScopeURL(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	sandboxRequired(t)
 	srv, hits := canaryServer(t, "127.0.0.1", nil)
 	ctx := sandboxCtx(nil, []string{"127.0.0.1/32"})

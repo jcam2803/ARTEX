@@ -384,3 +384,27 @@ func TestRefreshCarriesDenyRules(t *testing.T) {
 		t.Fatal("refresh denied an allowed name")
 	}
 }
+
+// TestNewEgressPolicyHardDeniesHostAddressesWhateverTheScope pins the panel-side
+// hard denies: a policy built without a runner-supplied never-list (WebFetch,
+// custom HTTP tools, probes in ARTEX_SANDBOX=required) must still refuse the
+// panel host's loopback, unspecified and link-local/metadata addresses, and
+// their NAT64 forms, even under a scope as wide as 0.0.0.0/0 and ::/0.
+func TestNewEgressPolicyHardDeniesHostAddressesWhateverTheScope(t *testing.T) {
+	p, err := NewEgressPolicy("t1", nil, []string{"0.0.0.0/0", "::/0"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	for _, host := range []string{"127.0.0.1", "127.8.9.10", "0.0.0.0", "169.254.169.254", "168.63.129.16", "100.100.100.200", "100.64.0.1", "[::1]", "[fe80::1]", "[fd00:ec2::254]", "[64:ff9b::7f00:1]", "[64:ff9b::a9fe:a9fe]"} {
+		if err := p.CheckURL(ctx, "http://"+host+"/"); err == nil {
+			t.Errorf("CheckURL(%s) allowed under scope 0.0.0.0/0, ::/0; want hard deny", host)
+		}
+	}
+	// The wide scope still opens ordinary public and private targets.
+	for _, host := range []string{"203.0.113.10", "10.1.2.3", "192.168.1.20"} {
+		if err := p.CheckURL(ctx, "http://"+host+"/"); err != nil {
+			t.Errorf("CheckURL(%s) = %v, want allowed by scope", host, err)
+		}
+	}
+}

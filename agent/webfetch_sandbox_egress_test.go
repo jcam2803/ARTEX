@@ -8,11 +8,14 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/Autumn-27/artex/sandbox"
 )
 
 // Without a configured proxy, WebFetch still needs a current task grant at
 // both the URL check and the dial. A previous grant cannot cover a failed read.
 func TestSandboxWebFetchWithoutProxyRequiresCurrentGrant(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	pinNoiseOff(t)
 	pair := newRedirectPair(t)
@@ -62,6 +65,7 @@ func TestSandboxWebFetchWithoutProxyRequiresCurrentGrant(t *testing.T) {
 // The first request through a recorder can fail before it records a response.
 // The target is in scope, so a direct retry would actually reach the canary.
 func TestSandboxWebFetchRecordingFailureNeverRetriesDirectly(t *testing.T) {
+	sandbox.AllowLoopbackTargetsForTest(t) // stand-in targets listen on loopback
 	requireSandboxForTest(t)
 	pinNoiseOff(t)
 	pair := newRedirectPair(t)

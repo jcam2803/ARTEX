@@ -243,6 +243,7 @@ func TestEgressPolicyAndProxyAllowDenyAndDNSPinning(t *testing.T) {
 	}
 
 	// Policy 2: explicit CIDR 127.0.0.1/32 for live HTTP proxy & SOCKS5 proxy tests.
+	AllowLoopbackTargetsForTest(t) // the stand-in target listens on loopback
 	polLive, err := NewEgressPolicy("task-7", []string{"target.test"}, []string{"127.0.0.1/32"}, logger)
 	if err != nil {
 		t.Fatal(err)
